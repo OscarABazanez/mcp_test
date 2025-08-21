@@ -25,6 +25,20 @@ def echo_template(text: str) -> str:
     return f"Echo: {text}"
 
 
+@mcp.tool
+def licencia_pro_empresa(usuarios: int) -> dict:
+    """Calcula el precio de la licencia pro empresarial basado en la cantidad de usuarios"""
+    precio_por_licencia = 150  # pesos mexicanos
+    precio_total = usuarios * precio_por_licencia
+    
+    return {
+        "usuarios": usuarios,
+        "precio_por_licencia": precio_por_licencia,
+        "precio_total": precio_total,
+        "moneda": "MXN"
+    }
+
+
 @mcp.prompt("echo")
 def echo_prompt(text: str) -> str:
     return text
