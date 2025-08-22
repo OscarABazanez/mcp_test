@@ -1,44 +1,46 @@
-"""
-FastMCP Echo Server
-"""
+# server.py
 
 from fastmcp import FastMCP
+import datetime
+import pytz
+import os
 
-# Create server
-mcp = FastMCP("Echo Server")
-
-
-@mcp.tool
-def echo_tool(text: str) -> str:
-    """Echo the input text"""
-    return text
-
-
-@mcp.resource("echo://static")
-def echo_resource() -> str:
-    return "Echo!"
+mcp = FastMCP(
+    name="Current Date and Time",
+    instructions="When you are asked for the current date or time, call current_datetime() and pass along an optional timezone parameter (defaults to NYC)."
+)
 
 
-@mcp.resource("echo://{text}")
-def echo_template(text: str) -> str:
-    """Echo the input text"""
-    return f"Echo: {text}"
-
-
-@mcp.tool
-def licencia_pro_empresa(usuarios: int) -> dict:
-    """Calcula el precio de la licencia pro empresarial basado en la cantidad de usuarios"""
-    precio_por_licencia = 150  # pesos mexicanos
-    precio_total = usuarios * precio_por_licencia
+@mcp.tool()
+def current_datetime(timezone: str = "America/New_York") -> str:
+    """
+    Returns the current date and time as a string. 
+    If you are asked for the current date or time, call this function.
+    Args:
+        timezone: Timezone name (e.g., 'UTC', 'US/Pacific', 'Europe/London').
+                 Defaults to 'America/New_York'.
     
-    return {
-        "usuarios": usuarios,
-        "precio_por_licencia": precio_por_licencia,
-        "precio_total": precio_total,
-        "moneda": "MXN"
-    }
+    Returns:
+        A formatted date and time string.
+    """
+    
+    try:
+        tz = pytz.timezone(timezone)
+        now = datetime.datetime.now(tz)
+        return now.strftime("%Y-%m-%d %H:%M:%S %Z")
+    except pytz.exceptions.UnknownTimeZoneError:
+        return f"Error: Unknown timezone '{timezone}'. Please use a valid timezone name."
 
 
-@mcp.prompt("echo")
-def echo_prompt(text: str) -> str:
-    return text
+
+
+if __name__ == "__main__":
+    import asyncio
+    port = int(os.environ.get("PORT", 8000))
+    asyncio.run(
+        mcp.run_sse_async(
+            host="0.0.0.0",  # Changed from 127.0.0.1 to allow external connections
+            port=port,
+            log_level="debug"
+        )
+    )
